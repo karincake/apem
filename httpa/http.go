@@ -9,6 +9,9 @@ import (
 type HttpCfg struct {
 	Host string
 	Port int
+	// ReadTimeout and WriteTimeout are in seconds; 0 (unset) keeps the 60s default.
+	ReadTimeout  int `yaml:"readTimeout"`
+	WriteTimeout int `yaml:"writeTimeout"`
 }
 
 type RateLimiterCfg struct {
