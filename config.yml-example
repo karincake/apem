@@ -7,6 +7,8 @@ lang: en
 httpCfg:
   host: 127.0.0.1
   port: 8100
+  readTimeout: 60 # seconds, optional (default 60)
+  writeTimeout: 60 # seconds, optional (default 60)
 
 loggerCfg:
   mode: dev

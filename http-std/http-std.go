@@ -20,6 +20,17 @@ import (
 type httpStd struct{}
 
 var O httpStd = httpStd{}
+
+const defaultTimeout = 60 * time.Second
+
+// secondsOr converts a configured number of seconds, falling back when unset.
+func secondsOr(seconds int, fallback time.Duration) time.Duration {
+	if seconds <= 0 {
+		return fallback
+	}
+	return time.Duration(seconds) * time.Second
+}
+
 var wg sync.WaitGroup
 
 func (obj *httpStd) Init(c *httpa.HttpCfg, h *http.Handler, a *appa.AppCfg, l loggera.LoggerItf) {
@@ -27,8 +38,8 @@ func (obj *httpStd) Init(c *httpa.HttpCfg, h *http.Handler, a *appa.AppCfg, l lo
 		Addr:         fmt.Sprintf("%v:%v", c.Host, c.Port),
 		Handler:      *h,
 		IdleTimeout:  time.Minute,
-		ReadTimeout:  60 * time.Second,
-		WriteTimeout: 60 * time.Second,
+		ReadTimeout:  secondsOr(c.ReadTimeout, defaultTimeout),
+		WriteTimeout: secondsOr(c.WriteTimeout, defaultTimeout),
 	}
 
 	// Gracefull shutdown
@@ -51,7 +62,8 @@ func (obj *httpStd) Init(c *httpa.HttpCfg, h *http.Handler, a *appa.AppCfg, l lo
 		shutdownError <- nil
 	}()
 
-	l.Info().String("source", "net/http").String("action", "instantiation").String("status", "listening").String("host", c.Host).Int("port", c.Port).Send()
+	l.Info().String("source", "net/http").String("action", "instantiation").String("status", "listening").String("host", c.Host).Int("port", c.Port).
+		String("readTimeout", srv.ReadTimeout.String()).String("writeTimeout", srv.WriteTimeout.String()).Send()
 	err := srv.ListenAndServe()
 	if !errors.Is(err, http.ErrServerClosed) {
 		log.Fatal(err.Error())
